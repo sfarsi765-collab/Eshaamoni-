@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ঈশামনি — তোমার জন্য একটি বিশেষ বার্তা ❤️</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Bengali Romantic Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Galada&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-rose: #e11d48;
+            --soft-pink: #ffe4e6;
+            --gold-glow: #fbbf24;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background: radial-gradient(circle at top left, #fff1f2 0%, #ffe4e6 40%, #fecdd3 75%, #fda4af 100%);
+            color: #4c0519;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .font-romantic {
+            font-family: 'Galada', cursive;
+        }
+
+        .font-serif-bn {
+            font-family: 'Noto Serif Bengali', serif;
+        }
+
+        /* Background Canvas for Floating Hearts & Sparkles */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 25px 50px -12px rgba(225, 29, 72, 0.22),
+                        0 0 30px rgba(251, 113, 133, 0.25);
+            z-index: 10;
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Animations */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.12); }
+            45% { transform: scale(0.98); }
+            65% { transform: scale(1.08); }
+        }
+
+        @keyframes fadeUpIn {
+            from {
+                opacity: 0;
+                transform: translateY(24px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .animate-float {
+            animation: floatSlow 4s ease-in-out infinite;
+        }
+
+        .animate-heartbeat {
+            animation: pulseHeart 1.8s infinite ease-in-out;
+        }
+
+        .animate-entrance {
+            animation: fadeUpIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .shimmer-text {
+            background: linear-gradient(90deg, #be123c 0%, #e11d48 35%, #f59e0b 50%, #e11d48 65%, #be123c 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 4s linear infinite;
+        }
+
+        /* Interactive Buttons */
+        .btn-yes {
+            background: linear-gradient(135deg, #f43f5e 0%, #e11d48 50%, #be123c 100%);
+            box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.5);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        .btn-yes:hover {
+            box-shadow: 0 15px 30px -5px rgba(225, 29, 72, 0.65);
+        }
+
+        .btn-no {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid #fda4af;
+            color: #9f1239;
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+        }
+
+        /* Custom Envelope Intro Overlay */
+        #envelope-screen {
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .ring-glow {
+            filter: drop-shadow(0 0 16px rgba(251, 191, 36, 0.65));
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6">
+
+    <!-- Background Floating Hearts & Sparkles Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- STEP 1: Romantic Intro / Envelope Screen -->
+    <div id="envelope-screen" class="glass-card rounded-3xl p-7 sm:p-10 max-w-md w-full text-center animate-entrance relative overflow-hidden">
+        <!-- Decorative Top Glow -->
+        <div class="absolute -top-12 -right-12 w-36 h-36 bg-rose-300/30 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-12 w-36 h-36 bg-amber-200/40 rounded-full blur-2xl pointer-events-none"></div>
+
+        <!-- Animated Heart SVG -->
+        <div class="mx-auto w-20 h-20 rounded-full bg-rose-100/90 flex items-center justify-center mb-5 shadow-inner animate-float">
+            <svg class="w-11 h-11 text-rose-600 animate-heartbeat" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
+
+        <p class="text-sm uppercase tracking-widest text-rose-500 font-semibold mb-1">শুধুমাত্র তোমার জন্য</p>
+        <h1 class="font-romantic text-4xl sm:text-5xl shimmer-text py-1 mb-3">প্রিয় ঈশামনি,</h1>
+        
+        <p class="text-rose-950/85 text-base sm:text-lg leading-relaxed mb-7">
+            জীবনের প্রতিটি মুহূর্তে তোমার হাসিটা আমার সবচেয়ে বড় শক্তি। আজ মনের খুব গভীর থেকে জমানো একটা কথা তোমাকে বলতে চাই...
+        </p>
+
+        <button id="open-proposal-btn" class="btn-yes text-white font-semibold text-lg px-8 py-3.5 rounded-full inline-flex items-center gap-2.5 cursor-pointer active:scale-95">
+            <span>চিঠিটা খোলো</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- STEP 2: Main Proposal Screen -->
+    <div id="proposal-screen" class="hidden glass-card rounded-3xl p-7 sm:p-10 max-w-lg w-full text-center relative overflow-hidden">
+        <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-48 h-48 bg-rose-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Custom Romantic Ring & Heart Emblem SVG -->
+        <div class="mx-auto w-24 h-24 mb-4 flex items-center justify-center animate-float">
+            <svg class="w-22 h-22 ring-glow" viewBox="0 0 100 100" fill="none">
+                <!-- Diamond Sparkle -->
+                <polygon points="50,10 62,24 50,36 38,24" fill="#fef08a" stroke="#f59e0b" stroke-width="2"/>
+                <line x1="38" y1="24" x2="62" y2="24" stroke="#f59e0b" stroke-width="1.5"/>
+                <line x1="50" y1="10" x2="50" y2="36" stroke="#f59e0b" stroke-width="1.5"/>
+                <!-- Gold Ring Band -->
+                <circle cx="50" cy="60" r="24" stroke="url(#goldGrad)" stroke-width="6" fill="none"/>
+                <!-- Inner Small Heart -->
+                <path d="M50 69l-1.2-1.1C44.5 64 41.7 61.5 41.7 58.3c0-2.6 2-4.6 4.6-4.6 1.5 0 2.9.7 3.7 1.8.8-1.1 2.2-1.8 3.7-1.8 2.6 0 4.6 2 4.6 4.6 0 3.2-2.8 5.7-7.1 9.6L50 69z" fill="#e11d48"/>
+                <defs>
+                    <linearGradient id="goldGrad" x1="25" y1="35" x2="75" y2="85" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#fde047"/>
+                        <stop offset="0.5" stop-color="#f59e0b"/>
+                        <stop offset="1" stop-color="#d97706"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+        </div>
+
+        <span class="inline-block bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold px-4 py-1 rounded-full mb-3 border border-rose-200">
+            আমার হৃদয়ের সবচেয়ে প্রিয় মানুষ ❤️
+        </span>
+
+        <h2 class="font-romantic text-4xl sm:text-5xl text-rose-600 mb-3">ঈশামনি,</h2>
+
+        <!-- Highlighted Core Proposal Question -->
+        <div class="bg-white/65 border border-rose-200/80 rounded-2xl p-5 sm:p-6 mb-5 shadow-sm">
+            <p class="font-serif-bn text-2xl sm:text-3xl font-bold text-rose-950 leading-snug">
+                তুমি কি আমাকে বিয়ে করবে?<br>
+                <span class="text-rose-600 mt-1 block">আমার সাথে থাকতে চাও সারাজীবন?</span>
+            </p>
+        </div>
+
+        <!-- Playful Micro-message Toast Area -->
+        <div class="min-h-[32px] mb-5 flex items-center justify-center">
+            <p id="tease-message" class="text-sm sm:text-base font-medium text-rose-700 transition-all duration-300 opacity-0">
+                তুমি ছাড়া আমার পৃথিবী অসম্পূর্ণ...
+            </p>
+        </div>
+
+        <!-- Interactive Yes / No Buttons Container -->
+        <div id="button-arena" class="relative flex flex-wrap items-center justify-center gap-4 min-h-[76px]">
+            <button id="yes-btn" class="btn-yes text-white font-bold text-lg sm:text-xl px-9 py-3.5 rounded-full cursor-pointer z-20 flex items-center gap-2">
+                <span>হ্যাঁ, অবশ্যই!</span>
+                <span>❤️</span>
+            </button>
+
+            <button id="no-btn" class="btn-no font-semibold text-base sm:text-lg px-7 py-3 rounded-full cursor-pointer z-10">
+                না
+            </button>
+        </div>
+    </div>
+
+    <!-- STEP 3: Grand Celebration Screen -->
+    <div id="celebration-screen" class="hidden glass-card rounded-3xl p-7 sm:p-10 max-w-lg w-full text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-amber-100/30 via-transparent to-rose-200/30 pointer-events-none"></div>
+
+        <!-- Glowing Celebration Heart Badge -->
+        <div class="mx-auto w-24 h-24 rounded-full bg-gradient-to-tr from-rose-500 to-pink-500 flex items-center justify-center mb-5 shadow-lg shadow-rose-400/50 animate-heartbeat">
+            <svg class="w-14 h-14 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
+
+        <p class="text-amber-600 font-bold text-sm tracking-wider uppercase mb-1">✨ আলহামদুলিল্লাহ / চিরন্তন ভালোবাসা ✨</p>
+        <h2 class="font-romantic text-4xl sm:text-5xl shimmer-text py-1 mb-4">
+            তুমি হ্যাঁ বলেছো, ঈশামনি!
+        </h2>
+
+        <div class="bg-white/75 border border-rose-200 rounded-2xl p-5 sm:p-6 mb-6 shadow-sm space-y-3">
+            <p class="font-serif-bn text-lg sm:text-xl font-semibold text-rose-950 leading-relaxed">
+                "আজ থেকে আমাদের নতুন পথচলা শুরু... সুখে-দুঃখে, হাসি-কান্নায় সারাজীবন এভাবেই আমার হাতটা ধরে পাশে থেকো। ❤️💍"
+            </p>
+            <p class="text-sm sm:text-base text-rose-700 font-medium">
+                আমি তোমাকে অনেক ভালোবাসি, ঈশামনি — আজ, কাল এবং চিরকাল।
+            </p>
+        </div>
+
+        <button id="more-love-btn" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-semibold px-6 py-2.5 rounded-full text-sm transition cursor-pointer inline-flex items-center gap-2 border border-rose-300">
+            <span>আরও ভালোবাসা ছড়িয়ে দাও</span>
+            <span>💖</span>
+        </button>
+    </div>
+
+    <script>
+        /**
+         * 1. CANVAS PARTICLE SYSTEM (Floating Hearts, Sparkles & Confetti Burst)
+         */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let celebrationMode = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class HeartParticle {
+            constructor(x, y, isBurst = false) {
+                this.x = x !== undefined ? x : Math.random() * canvas.width;
+                this.y = y !== undefined ? y : canvas.height + 20;
+                this.isBurst = isBurst;
+                this.size = isBurst ? (Math.random() * 14 + 8) : (Math.random() * 12 + 7);
+                this.speedY = isBurst ? (Math.random() * -10 - 3) : (Math.random() * -1.4 - 0.5);
+                this.speedX = isBurst ? ((Math.random() - 0.5) * 12) : ((Math.random() - 0.5) * 0.8);
+                this.gravity = isBurst ? 0.18 : 0;
+                this.opacity = Math.random() * 0.5 + 0.45;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.04;
+                const colors = ['#f43f5e', '#e11d48', '#fb7185', '#fda4af', '#fbbf24', '#ec4899'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.isSparkle = Math.random() > 0.72;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.isBurst) {
+                    this.speedY += this.gravity;
+                    this.opacity -= 0.008;
+                } else {
+                    this.x += Math.sin(this.y * 0.015) * 0.4;
+                }
+                this.rotation += this.rotationSpeed;
+            }
+
+            draw() {
+                if (this.opacity <= 0) return;
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.globalAlpha = Math.max(0, this.opacity);
+                ctx.fillStyle = this.color;
+
+                if (this.isSparkle) {
+                    // Draw 4-point star sparkle
+                    const s = this.size * 0.65;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -s);
+                    ctx.quadraticCurveTo(0, 0, s, 0);
+                    ctx.quadraticCurveTo(0, 0, 0, s);
+                    ctx.quadraticCurveTo(0, 0, -s, 0);
+                    ctx.quadraticCurveTo(0, 0, 0, -s);
+                    ctx.fill();
+                } else {
+                    // Draw Heart Shape
+                    const s = this.size * 0.55;
+                    ctx.beginPath();
+                    ctx.moveTo(0, s * 0.4);
+                    ctx.bezierCurveTo(-s, -s * 0.6, -s * 1.6, s * 0.4, 0, s * 1.4);
+                    ctx.bezierCurveTo(s * 1.6, s * 0.4, s, -s * 0.6, 0, s * 0.4);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        // Seed initial gentle floating hearts
+        for (let i = 0; i < 24; i++) {
+            const p = new HeartParticle();
+            p.y = Math.random() * canvas.height;
+            particles.push(p);
+        }
+
+        function triggerHeartBurst(originX, originY, count = 65) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new HeartParticle(originX, originY, true));
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Maintain ambient floating particles
+            const maxAmbient = celebrationMode ? 48 : 26;
+            const ambientCount = particles.filter(p => !p.isBurst).length;
+            if (ambientCount < maxAmbient && Math.random() < 0.15) {
+                particles.push(new HeartParticle());
+            }
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+
+                if ((!p.isBurst && p.y < -30) || (p.isBurst && p.opacity <= 0)) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        /**
+         * 2. INTERACTIVE FLOW & PLAYFUL 'NO' BUTTON LOGIC
+         */
+        const envelopeScreen = document.getElementById('envelope-screen');
+        const proposalScreen = document.getElementById('proposal-screen');
+        const celebrationScreen = document.getElementById('celebration-screen');
+
+        const openProposalBtn = document.getElementById('open-proposal-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const teaseMessage = document.getElementById('tease-message');
+        const moreLoveBtn = document.getElementById('more-love-btn');
+
+        // Cute affectionate Bengali responses when trying to click/hover 'না'
+        const playfulMessages = [
+            "আরে ঈশামনি! ওদিকে কেন যাচ্ছো? 🙈",
+            "ভেবে দেখো, আমি তো শুধু তোমারই! ❤️",
+            "এই বাটনটা কাজ করবে না, 'হ্যাঁ' চাপো! 😊",
+            "তুমি ছাড়া আমার চলবে না তো! 🥺",
+            "এত রাগ করো না লক্ষ্মীটি, 'হ্যাঁ' বলে দাও! 💍",
+            "ভাগ্যও চায় তুমি 'হ্যাঁ' বাটনেই ক্লিক করো! ✨"
+        ];
+
+        let dodgeCount = 0;
+        let yesScale = 1;
+
+        // Open Letter -> Show Proposal
+        openProposalBtn.addEventListener('click', (e) => {
+            triggerHeartBurst(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, 30);
+            envelopeScreen.style.opacity = '0';
+            envelopeScreen.style.transform = 'scale(0.92) translateY(-15px)';
+            
+            setTimeout(() => {
+                envelopeScreen.classList.add('hidden');
+                proposalScreen.classList.remove('hidden');
+                proposalScreen.classList.add('animate-entrance');
+            }, 420);
+        });
+
+        // Dodge Function for 'না' Button (Mobile & Desktop Safe)
+        function dodgeNoButton(e) {
+            if (e) e.preventDefault();
+
+            // Show playful message
+            const msg = playfulMessages[dodgeCount % playfulMessages.length];
+            teaseMessage.textContent = msg;
+            teaseMessage.style.opacity = '1';
+            teaseMessage.style.transform = 'scale(1.04)';
+            setTimeout(() => {
+                teaseMessage.style.transform = 'scale(1)';
+            }, 200);
+
+            dodgeCount++;
+
+            // Grow the 'হ্যাঁ' button subtly to make it more inviting
+            yesScale = Math.min(1.38, 1 + dodgeCount * 0.065);
+            yesBtn.style.transform = `scale(${yesScale})`;
+
+            // Calculate safe movement within the card so it never leaves viewport
+            const cardRect = proposalScreen.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+
+            const maxOffsetX = Math.min(115, (cardRect.width - btnRect.width) / 2.4);
+            const maxOffsetY = 55;
+
+            // Generate random jump direction away from current spot
+            const randomX = (Math.random() > 0.5 ? 1 : -1) * (Math.random() * maxOffsetX * 0.65 + maxOffsetX * 0.35);
+            const randomY = (Math.random() - 0.5) * 2 * maxOffsetY;
+
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px)`;
+        }
+
+        // Desktop hover & Mobile touch/click listeners for 'না'
+        noBtn.addEventListener('mouseenter', dodgeNoButton);
+        noBtn.addEventListener('touchstart', dodgeNoButton, { passive: false });
+        noBtn.addEventListener('click', dodgeNoButton);
+
+        // 'হ্যাঁ' Button Celebration Trigger
+        yesBtn.addEventListener('click', (e) => {
+            celebrationMode = true;
+            const centerX = e.clientX || window.innerWidth / 2;
+            const centerY = e.clientY || window.innerHeight / 2;
+
+            // Multi-wave heart & sparkle burst
+            triggerHeartBurst(centerX, centerY, 90);
+            setTimeout(() => triggerHeartBurst(window.innerWidth * 0.25, window.innerHeight * 0.4, 45), 350);
+            setTimeout(() => triggerHeartBurst(window.innerWidth * 0.75, window.innerHeight * 0.4, 45), 650);
+
+            proposalScreen.style.opacity = '0';
+            proposalScreen.style.transform = 'scale(0.92)';
+
+            setTimeout(() => {
+                proposalScreen.classList.add('hidden');
+                celebrationScreen.classList.remove('hidden');
+                celebrationScreen.classList.add('animate-entrance');
+            }, 400);
+        });
+
+        // Extra Love Burst on Final Screen
+        moreLoveBtn.addEventListener('click', (e) => {
+            const x = e.clientX || window.innerWidth / 2;
+            const y = e.clientY || window.innerHeight / 2;
+            triggerHeartBurst(x, y, 60);
+        });
+    </script>
+</body>
+</html>
